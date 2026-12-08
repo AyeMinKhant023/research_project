@@ -133,6 +133,7 @@ class FederatedClient(fl.client.NumPyClient):
         val_percent: float = 0.0,
         test_percent: float = 0.2,
         embedding_cache: Optional[str] = None,
+        simulate_round_delay: float = 0.0,
     ):
         self.embedding_extractor_path = os.path.abspath(os.path.expanduser(embedding_extractor_path))
         self.data_dir = data_dir
@@ -148,6 +149,7 @@ class FederatedClient(fl.client.NumPyClient):
         self.val_percent = val_percent
         self.test_percent = test_percent
         self.embedding_cache = os.path.expanduser(embedding_cache) if embedding_cache else None
+        self.simulate_round_delay = float(simulate_round_delay)
 
         if self.seed is not None:
             random.seed(self.seed)
@@ -283,6 +285,7 @@ class FederatedClient(fl.client.NumPyClient):
         self.head.set_weights(parameters)
 
     def fit(self, parameters, config):
+        fit_start_t = time.time()
         self.set_parameters(parameters)
 
         learning_rate = config.get("learning_rate", 1e-2)
@@ -306,7 +309,19 @@ class FederatedClient(fl.client.NumPyClient):
         round_t = time.time() - start
         self.round_train_times.append(round_t)
 
-        metrics = {}
+        if self.simulate_round_delay > 0.0:
+            extra_s = max(0.0, self.simulate_round_delay - round_t)
+            if extra_s > 0.0:
+                time.sleep(extra_s)
+        total_fit_s = time.time() - fit_start_t
+        if self.simulate_round_delay > 0.0:
+            print(f"[STRAGGLER] Simulated round delay | round={server_round} train_s={round_t:.4f} total_fit_s={total_fit_s:.4f}")
+
+        metrics = {
+            "client_tag": "mac",
+            "train_s": float(round_t),
+            "total_fit_s": float(total_fit_s),
+        }
         if self.track_accuracy:
             train_loss = self.head.compute_loss(self.train_embeddings, self.train_labels)
             train_acc = self.head.get_accuracy(self.train_embeddings, self.train_labels)
@@ -317,7 +332,7 @@ class FederatedClient(fl.client.NumPyClient):
                 "round_train_sec": float(round_t),
                 "cum_train_sec": float(sum(self.round_train_times)),
             }
-            metrics = {"train_loss": float(train_loss), "train_acc": float(train_acc)}
+            metrics.update({"train_loss": float(train_loss), "train_acc": float(train_acc)})
 
         return self.get_parameters(config), len(self.train_embeddings), metrics
 
@@ -393,9 +408,14 @@ def main():
                         help="Test split fraction (default: 0.2 for 80-20 split)")
     parser.add_argument("--embedding_cache", default=None,
                         help="Optional path to .npz file to cache all extracted image embeddings across seeds")
+    parser.add_argument("--simulate_offline_delay", type=float, default=0.0,
+                        help="Simulate slower offline phase total duration in seconds before connecting")
+    parser.add_argument("--simulate_round_delay", type=float, default=0.0,
+                        help="Simulate slower per-round local fit duration in seconds")
 
     args = parser.parse_args()
 
+    t_offline0 = time.time()
     client = FederatedClient(
         args.embedding_extractor_path,
         args.data_dir,
@@ -411,7 +431,15 @@ def main():
         val_percent=args.val_percent,
         test_percent=args.test_percent,
         embedding_cache=args.embedding_cache,
+        simulate_round_delay=args.simulate_round_delay,
     )
+    elapsed_offline_s = time.time() - t_offline0
+    if args.simulate_offline_delay > 0.0:
+        extra_off_s = max(0.0, args.simulate_offline_delay - elapsed_offline_s)
+        print(f"[STRAGGLER] Simulated offline delay: target={args.simulate_offline_delay:.4f}s, actual={elapsed_offline_s:.4f}s, sleeping={extra_off_s:.4f}s")
+        if extra_off_s > 0.0:
+            time.sleep(extra_off_s)
+    print(f"[STRAGGLER] Mac connecting timestamp={time.time():.6f}")
 
     print(f"Starting Mac federated learning client, connecting to {args.server_address}")
     fl.client.start_numpy_client(
