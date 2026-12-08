@@ -1,0 +1,741 @@
+ayeminkhant@172.20.10.4's password: 
+[PHASE MARKER] START_FL_CLIENT at timestamp 1796746973.078 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[PHASE MARKER] START_LOAD_MODEL at timestamp 1796746973.080 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[CACHE] Embedding cache exists at /tmp/pi5_client1_inception_v3_CPU4_embeddings.npz; skipping TFLite/EdgeTPU interpreter load.
+[PHASE MARKER] END_LOAD_MODEL at timestamp 1796746973.080 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+Loading local data...
+Reading dir: ./data/cifar10/client1_data/airplane, which has 250 images
+Reading dir: ./data/cifar10/client1_data/automobile, which has 250 images
+Reading dir: ./data/cifar10/client1_data/bird, which has 250 images
+Reading dir: ./data/cifar10/client1_data/cat, which has 250 images
+Reading dir: ./data/cifar10/client1_data/deer, which has 250 images
+Reading dir: ./data/cifar10/client1_data/dog, which has 250 images
+Reading dir: ./data/cifar10/client1_data/frog, which has 250 images
+Reading dir: ./data/cifar10/client1_data/horse, which has 250 images
+Reading dir: ./data/cifar10/client1_data/ship, which has 250 images
+Reading dir: ./data/cifar10/client1_data/truck, which has 250 images
+[CACHE] Loaded 2500 cached embeddings from /tmp/pi5_client1_inception_v3_CPU4_embeddings.npz in 0.084s (shape=(2500, 2048))
+[ACCURACY] Test embeddings ready from cache (shape=(500, 2048))
+Client initialized with:
+- Feature dimension: 2048
+- Number of classes: 10
+- Head hidden layers: 1 (width=512)
+- Head parameters: 1,054,218 (weights=1,053,696, biases=522)
+- Training samples: 2000
+- Test samples (accuracy tracking): 500
+[PHASE MARKER] START_FEDERATED_LEARNING at timestamp 1796746973.220 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+Starting federated learning client, connecting to 172.20.10.3:8080
+[93mWARNING [0m:   DEPRECATED FEATURE: flwr.client.start_numpy_client() is deprecated. 
+	Instead, use `flwr.client.start_client()` by ensuring you first call the `.to_client()` method as shown below: 
+	flwr.client.start_client(
+		server_address='<IP>:<PORT>',
+		client=FlowerClient().to_client(), # <-- where FlowerClient is of type flwr.client.NumPyClient object
+	)
+	Using `start_numpy_client()` is deprecated.
+
+            This is a deprecated feature. It will be removed
+            entirely in future versions of Flower.
+        
+[93mWARNING [0m:   DEPRECATED FEATURE: flwr.client.start_client() is deprecated.
+	Instead, use the `flower-supernode` CLI command to start a SuperNode as shown below:
+
+		$ flower-supernode --insecure --superlink='<IP>:<PORT>'
+
+	To view all available options, run:
+
+		$ flower-supernode --help
+
+	Using `start_client()` is deprecated.
+
+            This is a deprecated feature. It will be removed
+            entirely in future versions of Flower.
+        
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 71fe6efd-07b5-4460-9798-cfb7845c35ea
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796746974.872 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.12 sec
+  Peak RAM Usage (psutil): 5.95 MB
+  Absolute Peak RAM Usage (psutil): 139.62 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796746977.989 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 1] Train Head Time: 3.1165 seconds (cumulative: 3.1165s)
+[RUNTIME] Time for  Train Classification Head (Round 1): 3.1165 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message f47dc051-feb2-40c4-a1d7-93f5ea223a7c
+[ROUND_METRICS] {"round": 1, "train_loss": 1.191395, "train_acc": 0.7315, "test_loss": 1.281248, "test_acc": 0.676, "round_train_sec": 3.1165, "cum_train_sec": 3.1165}
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 9a653149-b38f-455a-b96f-7b5cdf19179c
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796746982.816 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.18 sec
+  Peak RAM Usage (psutil): 3.95 MB
+  Absolute Peak RAM Usage (psutil): 176.28 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796746985.999 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 2] Train Head Time: 3.1819 seconds (cumulative: 6.2983s)
+[RUNTIME] Time for  Train Classification Head (Round 2): 3.1819 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message a169af8a-8862-4c57-a8f0-393e18c77232
+[ROUND_METRICS] {"round": 2, "train_loss": 0.839701, "train_acc": 0.785, "test_loss": 0.938374, "test_acc": 0.72, "round_train_sec": 3.1819, "cum_train_sec": 6.2983}
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 19551af2-a5f3-4a5b-9532-1b64b64e3703
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796746991.109 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.16 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 192.55 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796746994.270 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 3] Train Head Time: 3.1599 seconds (cumulative: 9.4582s)
+[RUNTIME] Time for  Train Classification Head (Round 3): 3.1599 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 54cdb637-07bc-45eb-ac43-135db3452775
+[ROUND_METRICS] {"round": 3, "train_loss": 0.696166, "train_acc": 0.8145, "test_loss": 0.800712, "test_acc": 0.744, "round_train_sec": 3.1599, "cum_train_sec": 9.4582}
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 3c21650f-9f8b-4f71-af91-9ee9ea516766
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796746999.176 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.14 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 208.61 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747002.312 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 4] Train Head Time: 3.1363 seconds (cumulative: 12.5945s)
+[RUNTIME] Time for  Train Classification Head (Round 4): 3.1363 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message b0c69fa3-5047-41d1-ace2-b60328fd70e5
+[ROUND_METRICS] {"round": 4, "train_loss": 0.617306, "train_acc": 0.8195, "test_loss": 0.735239, "test_acc": 0.752, "round_train_sec": 3.1363, "cum_train_sec": 12.5945}
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 9eb51e9d-51b1-489e-91ff-e35520420360
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747007.323 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.13 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 188.61 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747010.458 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 5] Train Head Time: 3.1341 seconds (cumulative: 15.7286s)
+[RUNTIME] Time for  Train Classification Head (Round 5): 3.1341 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 7534b3d6-76a2-4fda-bf1c-247ee7e0e498
+[ROUND_METRICS] {"round": 5, "train_loss": 0.56337, "train_acc": 0.831, "test_loss": 0.696916, "test_acc": 0.756, "round_train_sec": 3.1341, "cum_train_sec": 15.7286}
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 95049089-7383-4722-98b5-d0d26937e201
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747015.205 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.16 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 196.61 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747018.365 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 6] Train Head Time: 3.1598 seconds (cumulative: 18.8883s)
+[RUNTIME] Time for  Train Classification Head (Round 6): 3.1598 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message dcfb2f88-889f-455d-851c-7301f6c5ed59
+[ROUND_METRICS] {"round": 6, "train_loss": 0.523252, "train_acc": 0.8385, "test_loss": 0.665994, "test_acc": 0.766, "round_train_sec": 3.1598, "cum_train_sec": 18.8883}
+[92mINFO [0m:      Sent reply
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message a2fa8b22-b91f-4e34-8b1d-6a7bafd30233
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747023.541 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.20 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 208.64 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747026.741 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 7] Train Head Time: 3.1995 seconds (cumulative: 22.0879s)
+[RUNTIME] Time for  Train Classification Head (Round 7): 3.1995 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 0f7830e6-1b37-47f5-be08-9ae3be9d4769
+[ROUND_METRICS] {"round": 7, "train_loss": 0.494205, "train_acc": 0.851, "test_loss": 0.650349, "test_acc": 0.768, "round_train_sec": 3.1995, "cum_train_sec": 22.0879}
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message e9f1dbee-c39e-4867-971f-392d8171c741
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747031.912 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.18 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 220.72 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747035.089 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 8] Train Head Time: 3.1763 seconds (cumulative: 25.2642s)
+[RUNTIME] Time for  Train Classification Head (Round 8): 3.1763 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message a6d37577-b66f-4cdc-ac41-f22c5a7e3e41
+[ROUND_METRICS] {"round": 8, "train_loss": 0.465776, "train_acc": 0.858, "test_loss": 0.630949, "test_acc": 0.78, "round_train_sec": 3.1763, "cum_train_sec": 25.2642}
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 2693ba03-7ff0-458b-b8c4-577c3a94a4a1
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747040.392 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.16 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 220.75 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747043.550 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 9] Train Head Time: 3.1584 seconds (cumulative: 28.4225s)
+[RUNTIME] Time for  Train Classification Head (Round 9): 3.1584 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 7c9154c8-d0fc-45fb-a33c-760ff79a0ce9
+[ROUND_METRICS] {"round": 9, "train_loss": 0.444319, "train_acc": 0.868, "test_loss": 0.624771, "test_acc": 0.774, "round_train_sec": 3.1584, "cum_train_sec": 28.4225}
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message c8ec12dd-7dfa-48bb-a446-6bad00df5ebc
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747048.327 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.18 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 220.78 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747051.512 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 10] Train Head Time: 3.1846 seconds (cumulative: 31.6071s)
+[RUNTIME] Time for  Train Classification Head (Round 10): 3.1846 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 5e6c33a9-188e-4525-ad91-50d5ebd39214
+[ROUND_METRICS] {"round": 10, "train_loss": 0.425615, "train_acc": 0.87, "test_loss": 0.609481, "test_acc": 0.78, "round_train_sec": 3.1846, "cum_train_sec": 31.6071}
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message d75ca633-07ae-471e-9e47-4fee2a70195b
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747056.447 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.15 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 220.84 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747059.597 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 11] Train Head Time: 3.1492 seconds (cumulative: 34.7564s)
+[RUNTIME] Time for  Train Classification Head (Round 11): 3.1492 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 5fdbe232-c1b7-494d-81ef-b5e2d0a6fb27
+[ROUND_METRICS] {"round": 11, "train_loss": 0.406991, "train_acc": 0.875, "test_loss": 0.603208, "test_acc": 0.79, "round_train_sec": 3.1492, "cum_train_sec": 34.7564}
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 3ec2c020-4d7f-4067-abdf-332bb657ce8e
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747066.085 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.14 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 224.06 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747069.228 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 12] Train Head Time: 3.1429 seconds (cumulative: 37.8993s)
+[RUNTIME] Time for  Train Classification Head (Round 12): 3.1429 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message d101c1cc-624f-48a5-b668-b55ecc4f3769
+[ROUND_METRICS] {"round": 12, "train_loss": 0.393438, "train_acc": 0.882, "test_loss": 0.597707, "test_acc": 0.786, "round_train_sec": 3.1429, "cum_train_sec": 37.8993}
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 990edacf-ae95-44e2-92f8-1ab4a65bd79d
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747078.172 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.19 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 224.11 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747081.367 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 13] Train Head Time: 3.1949 seconds (cumulative: 41.0942s)
+[RUNTIME] Time for  Train Classification Head (Round 13): 3.1949 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message cac1892a-d9ce-4f8e-9e28-ace31b06ab14
+[ROUND_METRICS] {"round": 13, "train_loss": 0.375968, "train_acc": 0.889, "test_loss": 0.587382, "test_acc": 0.784, "round_train_sec": 3.1949, "cum_train_sec": 41.0942}
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message c58a119e-5958-41cf-a60c-5db634955565
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747091.399 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.13 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 224.12 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747094.532 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 14] Train Head Time: 3.1331 seconds (cumulative: 44.2272s)
+[RUNTIME] Time for  Train Classification Head (Round 14): 3.1331 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 080bcfbf-ae4a-4410-9f50-d8899b7c0f33
+[ROUND_METRICS] {"round": 14, "train_loss": 0.363081, "train_acc": 0.8915, "test_loss": 0.587564, "test_acc": 0.786, "round_train_sec": 3.1331, "cum_train_sec": 44.2272}
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message bce7c5b1-e600-4119-827a-d736fab40138
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747101.737 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.14 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 236.14 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747104.875 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 15] Train Head Time: 3.1377 seconds (cumulative: 47.3649s)
+[RUNTIME] Time for  Train Classification Head (Round 15): 3.1377 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message e50f5ecc-a2d4-46ce-8c99-21ef70ff0552
+[ROUND_METRICS] {"round": 15, "train_loss": 0.35025, "train_acc": 0.898, "test_loss": 0.585826, "test_acc": 0.792, "round_train_sec": 3.1377, "cum_train_sec": 47.3649}
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message de717c07-426c-4298-be9d-2e27d9cd8f2d
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747111.892 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.18 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 236.16 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747115.076 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 16] Train Head Time: 3.1831 seconds (cumulative: 50.5480s)
+[RUNTIME] Time for  Train Classification Head (Round 16): 3.1831 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message ee463c9e-3b1a-47bc-bae1-5a058a6ef1e5
+[ROUND_METRICS] {"round": 16, "train_loss": 0.338598, "train_acc": 0.9035, "test_loss": 0.587528, "test_acc": 0.792, "round_train_sec": 3.1831, "cum_train_sec": 50.548}
+[92mINFO [0m:      Sent reply
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747121.566 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message c74b576a-d48a-4b61-9777-aaf34594abd0
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.18 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 236.19 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747124.746 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 17] Train Head Time: 3.1798 seconds (cumulative: 53.7279s)
+[RUNTIME] Time for  Train Classification Head (Round 17): 3.1798 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 4423fe5a-cf10-4aad-9663-babd8c0e623f
+[ROUND_METRICS] {"round": 17, "train_loss": 0.327137, "train_acc": 0.907, "test_loss": 0.58098, "test_acc": 0.788, "round_train_sec": 3.1798, "cum_train_sec": 53.7279}
+[92mINFO [0m:      Sent reply
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747132.572 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message a264ca32-053c-4193-add8-d46e64428cf5
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.15 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 236.20 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747135.721 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 18] Train Head Time: 3.1489 seconds (cumulative: 56.8767s)
+[RUNTIME] Time for  Train Classification Head (Round 18): 3.1489 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 51ef7a76-df67-4017-8674-f991be1c04b4
+[ROUND_METRICS] {"round": 18, "train_loss": 0.316129, "train_acc": 0.909, "test_loss": 0.579746, "test_acc": 0.79, "round_train_sec": 3.1489, "cum_train_sec": 56.8767}
+[92mINFO [0m:      Sent reply
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747145.559 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message db83c8b5-2cd1-46bc-9908-ef0534cf6638
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.14 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 236.22 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747148.705 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 19] Train Head Time: 3.1452 seconds (cumulative: 60.0219s)
+[RUNTIME] Time for  Train Classification Head (Round 19): 3.1452 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 8586daa2-2ffb-48c0-9c69-8a51e00db9dd
+[ROUND_METRICS] {"round": 19, "train_loss": 0.305799, "train_acc": 0.9165, "test_loss": 0.580896, "test_acc": 0.794, "round_train_sec": 3.1452, "cum_train_sec": 60.0219}
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 835eff8b-b9ac-41aa-b500-2d314a15a0cd
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747156.916 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.16 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 236.23 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747160.073 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 20] Train Head Time: 3.1572 seconds (cumulative: 63.1791s)
+[RUNTIME] Time for  Train Classification Head (Round 20): 3.1572 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 26a8070e-e596-4590-9dbc-fe8a262fab3b
+[ROUND_METRICS] {"round": 20, "train_loss": 0.296634, "train_acc": 0.92, "test_loss": 0.576251, "test_acc": 0.792, "round_train_sec": 3.1572, "cum_train_sec": 63.1791}
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 28830d84-ed6b-44d6-a520-509952a077a7
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747165.763 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.18 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 236.25 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747168.943 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 21] Train Head Time: 3.1794 seconds (cumulative: 66.3585s)
+[RUNTIME] Time for  Train Classification Head (Round 21): 3.1794 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 8116bc11-db27-4e5b-b440-a85e4b54684e
+[ROUND_METRICS] {"round": 21, "train_loss": 0.289027, "train_acc": 0.9205, "test_loss": 0.58042, "test_acc": 0.798, "round_train_sec": 3.1794, "cum_train_sec": 66.3585}
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message be576787-b491-48dc-b515-f84c2d8f8198
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747175.979 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.13 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 240.31 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747179.110 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 22] Train Head Time: 3.1304 seconds (cumulative: 69.4889s)
+[RUNTIME] Time for  Train Classification Head (Round 22): 3.1304 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 095c8930-d8ea-4d9b-8430-e55c2ba4381b
+[ROUND_METRICS] {"round": 22, "train_loss": 0.280845, "train_acc": 0.926, "test_loss": 0.578523, "test_acc": 0.798, "round_train_sec": 3.1304, "cum_train_sec": 69.4889}
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 51086ed4-194b-4bd0-8d76-f7f48e635ad6
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747188.329 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.13 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 240.31 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747191.465 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 23] Train Head Time: 3.1353 seconds (cumulative: 72.6243s)
+[RUNTIME] Time for  Train Classification Head (Round 23): 3.1353 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 7c4e21c8-3157-4736-bc9b-048543dfa0b2
+[ROUND_METRICS] {"round": 23, "train_loss": 0.270785, "train_acc": 0.929, "test_loss": 0.578083, "test_acc": 0.8, "round_train_sec": 3.1353, "cum_train_sec": 72.6243}
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 10240d45-0158-4c0e-bee3-e883372ee934
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747201.067 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.15 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 240.34 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747204.221 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 24] Train Head Time: 3.1531 seconds (cumulative: 75.7773s)
+[RUNTIME] Time for  Train Classification Head (Round 24): 3.1531 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 509dbbee-c69d-4d56-a8da-d689c7253459
+[ROUND_METRICS] {"round": 24, "train_loss": 0.263441, "train_acc": 0.9305, "test_loss": 0.580757, "test_acc": 0.802, "round_train_sec": 3.1531, "cum_train_sec": 75.7773}
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message f9b417d2-fd22-4046-b319-c71742f8b286
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747210.602 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.16 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 240.34 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747213.761 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 25] Train Head Time: 3.1589 seconds (cumulative: 78.9362s)
+[RUNTIME] Time for  Train Classification Head (Round 25): 3.1589 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message c56c5723-2d7f-48c4-8f9b-4512599aa596
+[ROUND_METRICS] {"round": 25, "train_loss": 0.25587, "train_acc": 0.9325, "test_loss": 0.576982, "test_acc": 0.792, "round_train_sec": 3.1589, "cum_train_sec": 78.9362}
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 2746e9f2-fe05-4349-9b3f-55d5e876dd27
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747220.487 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.16 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 240.36 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747223.653 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 26] Train Head Time: 3.1653 seconds (cumulative: 82.1015s)
+[RUNTIME] Time for  Train Classification Head (Round 26): 3.1653 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 33fe9071-ae7d-46d4-ba2c-e37836911128
+[ROUND_METRICS] {"round": 26, "train_loss": 0.247809, "train_acc": 0.936, "test_loss": 0.576972, "test_acc": 0.796, "round_train_sec": 3.1653, "cum_train_sec": 82.1015}
+[92mINFO [0m:      Sent reply
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747229.677 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message d4763224-ceb9-4ad7-a18e-b9656c251d11
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.12 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 240.38 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747232.802 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 27] Train Head Time: 3.1248 seconds (cumulative: 85.2263s)
+[RUNTIME] Time for  Train Classification Head (Round 27): 3.1248 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message e36c3004-3f86-4fbd-bea9-615157bcc288
+[ROUND_METRICS] {"round": 27, "train_loss": 0.241614, "train_acc": 0.941, "test_loss": 0.580509, "test_acc": 0.788, "round_train_sec": 3.1248, "cum_train_sec": 85.2263}
+[92mINFO [0m:      Sent reply
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747238.530 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message c7640790-9007-4c26-a24f-2b82c429cc70
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.17 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 240.39 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747241.699 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 28] Train Head Time: 3.1691 seconds (cumulative: 88.3954s)
+[RUNTIME] Time for  Train Classification Head (Round 28): 3.1691 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message ffecd366-fe87-4d60-9515-797192ce3a4b
+[ROUND_METRICS] {"round": 28, "train_loss": 0.233044, "train_acc": 0.9445, "test_loss": 0.582374, "test_acc": 0.798, "round_train_sec": 3.1691, "cum_train_sec": 88.3954}
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message a352ae8e-e84b-49fe-b52c-d389b990b822
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747247.762 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.18 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 240.41 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747250.939 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 29] Train Head Time: 3.1769 seconds (cumulative: 91.5723s)
+[RUNTIME] Time for  Train Classification Head (Round 29): 3.1769 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 6cae9bc2-4dad-4656-afcd-8c38371f163f
+[ROUND_METRICS] {"round": 29, "train_loss": 0.22649, "train_acc": 0.9445, "test_loss": 0.586614, "test_acc": 0.798, "round_train_sec": 3.1769, "cum_train_sec": 91.5723}
+[92mINFO [0m:      Sent reply
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747257.001 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 7cf91d90-7089-4f81-a3da-07d10cbec740
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.13 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 240.42 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747260.134 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 30] Train Head Time: 3.1329 seconds (cumulative: 94.7051s)
+[RUNTIME] Time for  Train Classification Head (Round 30): 3.1329 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 83a75d87-1553-436c-91cf-f93886411b27
+[ROUND_METRICS] {"round": 30, "train_loss": 0.219315, "train_acc": 0.948, "test_loss": 0.581194, "test_acc": 0.79, "round_train_sec": 3.1329, "cum_train_sec": 94.7051}
+[92mINFO [0m:      Sent reply
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747267.853 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message a1f4d79c-0094-4626-adc3-0e58296f7e87
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.17 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 240.42 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747271.023 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 31] Train Head Time: 3.1702 seconds (cumulative: 97.8754s)
+[RUNTIME] Time for  Train Classification Head (Round 31): 3.1702 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 57c344c0-8008-4a59-83a6-ee1e76c2cdde
+[ROUND_METRICS] {"round": 31, "train_loss": 0.213673, "train_acc": 0.9485, "test_loss": 0.583999, "test_acc": 0.796, "round_train_sec": 3.1702, "cum_train_sec": 97.8754}
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message d41042ca-c669-4b04-b1f7-4dabfcd1696d
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747279.003 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.16 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 240.44 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747282.161 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 32] Train Head Time: 3.1572 seconds (cumulative: 101.0325s)
+[RUNTIME] Time for  Train Classification Head (Round 32): 3.1572 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 5ad157ce-0538-4ca8-a65d-a5b2ab9f0ea3
+[ROUND_METRICS] {"round": 32, "train_loss": 0.209485, "train_acc": 0.951, "test_loss": 0.585849, "test_acc": 0.794, "round_train_sec": 3.1572, "cum_train_sec": 101.0325}
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message e433f117-29d7-420d-bf84-fa1b41bd79ff
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747290.401 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.15 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 240.47 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747293.552 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 33] Train Head Time: 3.1501 seconds (cumulative: 104.1826s)
+[RUNTIME] Time for  Train Classification Head (Round 33): 3.1501 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 7fd6bc15-0bc3-4536-9e7f-092544bc03f7
+[ROUND_METRICS] {"round": 33, "train_loss": 0.203123, "train_acc": 0.952, "test_loss": 0.589791, "test_acc": 0.794, "round_train_sec": 3.1501, "cum_train_sec": 104.1826}
+[92mINFO [0m:      Sent reply
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747299.697 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 9cbee875-471b-4c35-a6ef-f474e9065a1e
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.15 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 240.80 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747302.844 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 34] Train Head Time: 3.1474 seconds (cumulative: 107.3300s)
+[RUNTIME] Time for  Train Classification Head (Round 34): 3.1474 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message c850af04-066e-4d95-8903-9e60c2b39cac
+[ROUND_METRICS] {"round": 34, "train_loss": 0.195778, "train_acc": 0.9545, "test_loss": 0.587237, "test_acc": 0.796, "round_train_sec": 3.1474, "cum_train_sec": 107.33}
+[92mINFO [0m:      Sent reply
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747308.638 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 7c3b89a2-f5f1-472c-af4b-2a89f3a97c09
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.14 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 241.09 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747311.779 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 35] Train Head Time: 3.1414 seconds (cumulative: 110.4715s)
+[RUNTIME] Time for  Train Classification Head (Round 35): 3.1414 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 969765b2-4904-4971-96dd-0bfdbd729294
+[ROUND_METRICS] {"round": 35, "train_loss": 0.190744, "train_acc": 0.956, "test_loss": 0.586884, "test_acc": 0.798, "round_train_sec": 3.1414, "cum_train_sec": 110.4715}
+[92mINFO [0m:      Sent reply
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747317.933 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 855eda4d-977f-47c5-b0ba-69d16aab37f6
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.13 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 241.11 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747321.066 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 36] Train Head Time: 3.1334 seconds (cumulative: 113.6049s)
+[RUNTIME] Time for  Train Classification Head (Round 36): 3.1334 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message c59c6d83-c183-4a58-abae-5a7d71f8be0c
+[ROUND_METRICS] {"round": 36, "train_loss": 0.185513, "train_acc": 0.959, "test_loss": 0.592166, "test_acc": 0.794, "round_train_sec": 3.1334, "cum_train_sec": 113.6049}
+[92mINFO [0m:      Sent reply
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747330.004 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 7198d4e9-8c39-4246-b8a9-d7464e8114a6
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.17 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 241.11 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747333.176 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 37] Train Head Time: 3.1719 seconds (cumulative: 116.7768s)
+[RUNTIME] Time for  Train Classification Head (Round 37): 3.1719 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 1ff99223-4483-4818-b70b-72b39afe1044
+[ROUND_METRICS] {"round": 37, "train_loss": 0.181064, "train_acc": 0.9585, "test_loss": 0.588863, "test_acc": 0.798, "round_train_sec": 3.1719, "cum_train_sec": 116.7768}
+[92mINFO [0m:      Sent reply
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747340.865 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message de68d329-643b-4d20-b906-f4f69712f31b
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.13 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 241.11 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747343.997 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 38] Train Head Time: 3.1318 seconds (cumulative: 119.9086s)
+[RUNTIME] Time for  Train Classification Head (Round 38): 3.1318 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 29dff7f6-ee40-47ff-bf3f-a64ac10ea052
+[ROUND_METRICS] {"round": 38, "train_loss": 0.175663, "train_acc": 0.9605, "test_loss": 0.595054, "test_acc": 0.792, "round_train_sec": 3.1318, "cum_train_sec": 119.9086}
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 04c74119-a59f-46ac-858a-93ec27979ce3
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747350.063 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.13 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 241.14 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747353.199 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 39] Train Head Time: 3.1351 seconds (cumulative: 123.0436s)
+[RUNTIME] Time for  Train Classification Head (Round 39): 3.1351 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message c933423c-2754-4d17-abe3-5201441e2473
+[ROUND_METRICS] {"round": 39, "train_loss": 0.170661, "train_acc": 0.9645, "test_loss": 0.595065, "test_acc": 0.79, "round_train_sec": 3.1351, "cum_train_sec": 123.0436}
+[92mINFO [0m:      Sent reply
+Starting local training: 2000 samples, 10 epochs (100 iterations, batch_size=200, lr=0.01)
+[PHASE MARKER] START_TRAIN_HEAD at timestamp 1796747359.093 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[92mINFO [0m:      
+[92mINFO [0m:      Received: train message 11c00521-5003-4510-9a8c-51c4fce291ee
+
+[RESOURCE] Usage for Usage for Train Classification Head
+  Time: 3.19 sec
+  Peak RAM Usage (psutil): 0.00 MB
+  Absolute Peak RAM Usage (psutil): 241.14 MB
+[PHASE MARKER] END_TRAIN_HEAD at timestamp 1796747362.287 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[ROUND 40] Train Head Time: 3.1936 seconds (cumulative: 126.2372s)
+[RUNTIME] Time for  Train Classification Head (Round 40): 3.1936 seconds
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: evaluate message 863a2cd8-38b8-4ef5-9c1e-f782bc61db80
+[ROUND_METRICS] {"round": 40, "train_loss": 0.16642, "train_acc": 0.967, "test_loss": 0.593026, "test_acc": 0.796, "round_train_sec": 3.1936, "cum_train_sec": 126.2372}
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: reconnect message 779b46f3-fb43-4150-89f8-4742bc2542d3
+[92mINFO [0m:      Disconnect and shut down
+[PHASE MARKER] END_FEDERATED_LEARNING at timestamp 1796747365.866 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+
+[RUNTIME] Time for  Train Classification Head: 126.2372 seconds (40 rounds total, avg 3.1559s/round)
+[ACCURACY] Final Round 40: Train Acc = 0.9670, Test Acc = 0.7960, Test Loss = 0.5930
+[PHASE MARKER] END_FL_CLIENT at timestamp 1796747365.870 (saved to /home/ayeminkhant/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt)
+[RUNTIME] Total Runtime (Full Client Run): 392.79 seconds

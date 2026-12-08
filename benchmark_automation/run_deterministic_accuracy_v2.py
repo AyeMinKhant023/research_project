@@ -232,7 +232,7 @@ def run_two_client_trial(backbone_key: str, cfg: dict, num_layers: int, run_idx:
 
         pi_cache_path = f"/tmp/pi5_client1_{backbone_key}_{cfg['prefix']}_embeddings.npz"
         pi_cmd = (
-            f"OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 {args.pi_python} -u fl_client.py "
+            f"OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 {args.pi_python} -u fl_client.py "
             f"--embedding_extractor_path {cfg['model']} "
             f"--data_dir {args.data_dir} "
             f"--num_classes {args.num_classes} "
