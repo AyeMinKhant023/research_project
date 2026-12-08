@@ -1,0 +1,399 @@
+#!/usr/bin/env python3
+"""
+E1: 1-Round Online Measurement & Energy Consumption (L = 0, 10 Epochs, 5 Seeds)
+================================================================================
+Runs 2-client (Pi 5 + MacBook) full 1-round FL measurements (offline load +
+feature extraction + 1 online FL round with 10 local epochs) on Raspberry Pi 5:
+  - Backbones: MobileNetV1 & InceptionV3
+  - Modes: CPU4 (4 cores) & EdgeTPU (USB 3.0)
+  - Head depth: L = 0 (linear softmax)
+  - Local epochs: 10 (default protocol)
+  - FL rounds: 1 online round
+  - Seeds: [42, 43, 44, 45, 46] (20 runs total)
+
+Saves all raw logs, FNB58 traces, phases, thermal/throttling, E1_all_runs.csv,
+E1_summary.csv, and E1_summary.md into response/E1/.
+"""
+
+import argparse
+import csv
+import json
+import os
+import signal
+import statistics
+import subprocess
+import sys
+import time
+from types import SimpleNamespace
+import pexpect
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, ".."))
+RESPONSE_E1_DIR = os.path.join(PROJECT_ROOT, "response", "E1")
+MAC_CACHE_DIR = "/tmp/e1_mac_cache"
+sys.path.insert(0, SCRIPT_DIR)
+
+from run_cifar10_v2_benchmarks import (
+    BACKBONES,
+    DEFAULT_DATA_DIR,
+    DEFAULT_PI_PASS,
+    DEFAULT_PI_PYTHON,
+    HIDDEN_DIM,
+    check_fnb58_connected,
+    detect_local_ip_for_peer,
+    measure_clock_offset,
+    parse_timings_from_log,
+)
+from run_deterministic_accuracy_v2 import (
+    SEEDS,
+    ensure_mac_client2_cache,
+    kill_port_8080,
+    start_flower_server_for_trial,
+    start_mac_second_client,
+)
+from run_e3_epochs_energy import fmt_ms, parse_full_e3_phases
+from run_e5a_offline import get_pi_thermal, scp_from_pi
+
+
+def main():
+    parser = argparse.ArgumentParser(description="E1: 1-round 2-client FNB58 energy benchmark (L=0, 10 epochs, 5 seeds)")
+    parser.add_argument("--pi_host", default="ayeminkhant@172.20.10.4")
+    parser.add_argument("--pi_pass", default=DEFAULT_PI_PASS)
+    parser.add_argument("--pi_python", default=DEFAULT_PI_PYTHON)
+    parser.add_argument("--models", nargs="+", default=["mobilenet", "inception_v3"], choices=list(BACKBONES.keys()))
+    parser.add_argument("--local_epochs", type=int, default=10)
+    parser.add_argument("--num_seeds", type=int, default=5)
+    parser.add_argument("--ssh_timeout", type=int, default=900)
+    args = parser.parse_args()
+
+    if not check_fnb58_connected():
+        print("ERROR: FNIRSI FNB58 not detected via HID!", file=sys.stderr)
+        sys.exit(1)
+
+    pi_ip = args.pi_host.split("@")[-1]
+    mac_ip = detect_local_ip_for_peer(pi_ip)
+    server_address = f"{mac_ip}:8080"
+    print(f"E1 Config: pi_host={args.pi_host} | server={server_address} | models={args.models} | L=0 | rounds=1 | epochs={args.local_epochs} | seeds={SEEDS[:args.num_seeds]}")
+
+    venv_py = os.path.join(PROJECT_ROOT, ".venv", "bin", "python")
+    fnb_script = os.path.join(SCRIPT_DIR, "fnb58_mac_logger.py")
+    os.makedirs(RESPONSE_E1_DIR, exist_ok=True)
+    os.makedirs(MAC_CACHE_DIR, exist_ok=True)
+
+    all_rows = []
+    for model_key in args.models:
+        cfg = BACKBONES[model_key]
+        raw_dir = os.path.join(RESPONSE_E1_DIR, model_key, "raw_logs_E1")
+        os.makedirs(raw_dir, exist_ok=True)
+
+        ensure_mac_client2_cache(model_key, MAC_CACHE_DIR)
+
+        for mode_label, model_path_key in [("CPU4", "cpu_model"), ("EdgeTPU", "edgetpu_model")]:
+            for run_idx in range(1, args.num_seeds + 1):
+                seed = SEEDS[run_idx - 1]
+                stem = f"{mode_label}_L0_R1_E{args.local_epochs}_run{run_idx}_seed{seed}"
+                fnb_path = os.path.join(raw_dir, f"{stem}_fnb58.txt")
+                phases_path = os.path.join(raw_dir, f"{stem}_phases.txt")
+                pi_log_path = os.path.join(raw_dir, f"{stem}_pi_log.txt")
+                mac_log_path = os.path.join(raw_dir, f"{stem}_mac_log.txt")
+                server_log_path = os.path.join(raw_dir, f"{stem}_server.log")
+                thermal_path = os.path.join(raw_dir, f"{stem}_thermal.json")
+                result_path = os.path.join(raw_dir, f"{stem}_result.json")
+
+                if os.path.exists(result_path):
+                    try:
+                        with open(result_path, "r") as f:
+                            cached = json.load(f)
+                        if cached.get("power_samples", 0) > 0 and cached.get("e2e_J", 0) > 0:
+                            print(f"⏭️  [RESUME] Skipping completed {model_key} | {stem}", flush=True)
+                            all_rows.append(cached)
+                            continue
+                    except Exception:
+                        pass
+
+                if model_key == "inception_v3" and mode_label == "CPU4" and run_idx > 1:
+                    print("  ⏳ Cooling down Pi 5 for 15s before next InceptionV3 CPU4 run...", flush=True)
+                    time.sleep(15)
+
+                last_err = None
+                for attempt in range(1, 4):
+                    print(f"\n=== E1 [{attempt}/3]: {model_key} | {mode_label} | R=1 E={args.local_epochs} | run {run_idx} (seed={seed}) ===", flush=True)
+                    server_proc, server_fp = None, None
+                    mac_proc, mac_fp = None, None
+                    fnb_proc = None
+                    child = None
+                    try:
+                        clock_offset = measure_clock_offset(args.pi_host, args.pi_pass)
+                        thermal_before = get_pi_thermal(args.pi_host, args.pi_pass)
+
+                        server_proc, server_fp = start_flower_server_for_trial(
+                            num_rounds=1,
+                            min_clients=2,
+                            seed=seed,
+                            hidden_dim=HIDDEN_DIM,
+                            num_classes=10,
+                            log_path=server_log_path,
+                        )
+
+                        mac_args = SimpleNamespace(
+                            num_classes=10,
+                            hidden_dim=HIDDEN_DIM,
+                            local_epochs=args.local_epochs,
+                        )
+                        mac_proc, mac_fp = start_mac_second_client(
+                            backbone_key=model_key,
+                            num_layers=0,
+                            seed=seed,
+                            args=mac_args,
+                            raw_dir=MAC_CACHE_DIR,
+                            log_path=mac_log_path,
+                        )
+
+                        fnb_proc = subprocess.Popen(
+                            [venv_py, fnb_script, "--output", fnb_path],
+                            stdout=subprocess.DEVNULL,
+                            stderr=subprocess.PIPE,
+                        )
+                        time.sleep(1.5)
+
+                        pi_cmd = (
+                            f"OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 {args.pi_python} -u fl_client.py "
+                            f"--embedding_extractor_path {cfg[model_path_key]} "
+                            f"--data_dir {DEFAULT_DATA_DIR} "
+                            f"--num_classes 10 "
+                            f"--server_address {server_address} "
+                            f"--num_threads 4 "
+                            f"--num_head_layers 0 "
+                            f"--hidden_dim {HIDDEN_DIM} "
+                            f"--local_epochs {args.local_epochs} "
+                            f"--seed {seed} "
+                            f"--val_percent 0.0 "
+                            f"--test_percent 0.2"
+                        )
+
+                        with open(pi_log_path, "w", encoding="utf-8", errors="replace", buffering=1) as log_fp:
+                            child = pexpect.spawn(
+                                "ssh",
+                                [
+                                    "-o", "StrictHostKeyChecking=no",
+                                    "-o", "ConnectTimeout=15",
+                                    "-o", "ServerAliveInterval=15",
+                                    "-o", "ServerAliveCountMax=3",
+                                    args.pi_host,
+                                    f"cd ~/research_project/flower_project/federated_learning && {pi_cmd}",
+                                ],
+                                timeout=args.ssh_timeout,
+                                encoding="utf-8",
+                                codec_errors="replace",
+                            )
+                            child.logfile_read = log_fp
+                            idx = child.expect(["[pP]assword:", pexpect.EOF, pexpect.TIMEOUT])
+                            if idx == 0:
+                                child.sendline(args.pi_pass)
+                                t0 = time.time()
+                                while True:
+                                    if time.time() - t0 > args.ssh_timeout:
+                                        raise TimeoutError(f"Pi 5 SSH timed out after {args.ssh_timeout}s")
+                                    r_idx = child.expect([pexpect.EOF, pexpect.TIMEOUT], timeout=5)
+                                    if r_idx == 0:
+                                        break
+                                    if mac_proc.poll() is not None and mac_proc.returncode != 0:
+                                        raise RuntimeError(f"Mac Client 2 exited early ({mac_proc.returncode})")
+                                    if server_proc.poll() is not None and server_proc.returncode != 0:
+                                        raise RuntimeError(f"Flower server exited early ({server_proc.returncode})")
+                            child.close()
+                            if child.exitstatus not in (0, None):
+                                raise RuntimeError(f"Pi 5 SSH exited with code {child.exitstatus}")
+
+                        time.sleep(0.5)
+                        fnb_proc.send_signal(signal.SIGINT)
+                        try:
+                            fnb_proc.wait(timeout=10)
+                        except subprocess.TimeoutExpired:
+                            fnb_proc.kill()
+                            fnb_proc.wait()
+                        fnb_proc = None
+
+                        try:
+                            mac_proc.wait(timeout=20)
+                        except Exception:
+                            mac_proc.kill()
+                        try:
+                            server_proc.wait(timeout=15)
+                        except Exception:
+                            server_proc.terminate()
+                        kill_port_8080()
+
+                        thermal_after = get_pi_thermal(args.pi_host, args.pi_pass)
+                        scp_ok = scp_from_pi(
+                            args.pi_host,
+                            args.pi_pass,
+                            "~/research_project/flower_project/fnirsi-usb-power-data-logger/phases.txt",
+                            phases_path,
+                        )
+                        if not scp_ok:
+                            raise RuntimeError("Failed to SCP phases.txt from Pi 5")
+
+                        with open(pi_log_path, "r", encoding="utf-8", errors="replace") as lf:
+                            pi_out = lf.read()
+                        timings = parse_timings_from_log(pi_out)
+                        metrics = parse_full_e3_phases(fnb_path, phases_path, clock_offset)
+
+                        if metrics["power_samples"] == 0 or metrics["e2e_J"] <= 0 or metrics["train_head_s"] <= 0:
+                            raise RuntimeError(
+                                f"Incomplete capture: samples={metrics['power_samples']} e2e_J={metrics['e2e_J']:.3f} train_s={metrics['train_head_s']:.3f}"
+                            )
+
+                        avg_power_W = metrics["e2e_J"] / metrics["e2e_s"] if metrics["e2e_s"] > 0 else 0.0
+                        thermal_info = {"before": thermal_before, "after": thermal_after}
+                        with open(thermal_path, "w") as tf:
+                            json.dump(thermal_info, tf, indent=2)
+
+                        row = {
+                            "model": model_key,
+                            "mode": mode_label,
+                            "rounds": 1,
+                            "epochs": args.local_epochs,
+                            "run_idx": run_idx,
+                            "seed": seed,
+                            "clock_offset_s": round(clock_offset, 4),
+                            "load_s": round(timings["load_base_model"], 3),
+                            "extract_s": round(timings["extract_features"], 3),
+                            "offline_s": round(metrics["offline_s"], 3),
+                            "train_head_s": round(timings["train_header"], 3),
+                            "comm_s": round(metrics["comm_s"], 3),
+                            "online_total_s": round(metrics["online_total_s"], 3),
+                            "e2e_s": round(metrics["e2e_s"], 3),
+                            "load_J": round(metrics["load_J"], 3),
+                            "extract_J": round(metrics["extract_J"], 3),
+                            "offline_J": round(metrics["offline_J"], 3),
+                            "train_head_J": round(metrics["train_head_J"], 3),
+                            "comm_J": round(metrics["comm_J"], 3),
+                            "online_total_J": round(metrics["online_total_J"], 3),
+                            "e2e_J": round(metrics["e2e_J"], 3),
+                            "avg_power_W": round(avg_power_W, 3),
+                            "temp_before_C": thermal_before["temp_c"],
+                            "temp_after_C": thermal_after["temp_c"],
+                            "throttled_before": thermal_before["throttled_hex"],
+                            "throttled_after": thermal_after["throttled_hex"],
+                            "power_samples": metrics["power_samples"],
+                        }
+                        with open(result_path, "w") as rf:
+                            json.dump(row, rf, indent=2)
+
+                        print(
+                            f"  ✅ offline={row['offline_s']}s ({row['offline_J']}J) | "
+                            f"head={row['train_head_s']}s ({row['train_head_J']}J) | "
+                            f"comm={row['comm_s']}s ({row['comm_J']}J) | "
+                            f"e2e={row['e2e_s']}s ({row['e2e_J']}J) | "
+                            f"T_after={row['temp_after_C']}C ({row['throttled_after']})",
+                            flush=True,
+                        )
+                        all_rows.append(row)
+                        last_err = None
+                        break
+                    except Exception as e:
+                        last_err = e
+                        print(f"  ⚠️ Attempt {attempt}/3 failed: {e}", flush=True)
+                        time.sleep(5)
+                    finally:
+                        if child is not None:
+                            try:
+                                child.close()
+                            except Exception:
+                                pass
+                        if fnb_proc is not None and fnb_proc.poll() is None:
+                            try:
+                                fnb_proc.send_signal(signal.SIGINT)
+                                fnb_proc.wait(timeout=5)
+                            except Exception:
+                                fnb_proc.kill()
+                        if mac_proc is not None and mac_proc.poll() is None:
+                            mac_proc.kill()
+                        if mac_fp is not None:
+                            mac_fp.close()
+                        if server_proc is not None and server_proc.poll() is None:
+                            server_proc.terminate()
+                        if server_fp is not None:
+                            server_fp.close()
+                        kill_port_8080()
+
+                if last_err is not None:
+                    raise last_err
+
+    all_csv = os.path.join(RESPONSE_E1_DIR, "E1_all_runs.csv")
+    with open(all_csv, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(all_rows[0].keys()))
+        w.writeheader()
+        w.writerows(all_rows)
+
+    grouped = {}
+    for r in all_rows:
+        grouped.setdefault((r["model"], r["mode"]), []).append(r)
+
+    summary_rows = []
+    for model_key in args.models:
+        cpu_grp = grouped.get((model_key, "CPU4"), [])
+        cpu_e2e_s = statistics.mean([x["e2e_s"] for x in cpu_grp]) if cpu_grp else 0.0
+        cpu_e2e_J = statistics.mean([x["e2e_J"] for x in cpu_grp]) if cpu_grp else 0.0
+        for mode_label in ["CPU4", "EdgeTPU"]:
+            grp = grouped.get((model_key, mode_label), [])
+            if not grp:
+                continue
+            m_s = statistics.mean([x["e2e_s"] for x in grp])
+            m_J = statistics.mean([x["e2e_J"] for x in grp])
+            sp = (cpu_e2e_s / m_s) if (mode_label == "EdgeTPU" and m_s > 0) else None
+            er = (cpu_e2e_J / m_J) if (mode_label == "EdgeTPU" and m_J > 0) else None
+            summary_rows.append({
+                "model": model_key,
+                "mode": mode_label,
+                "offline_s": fmt_ms([x["offline_s"] for x in grp]),
+                "train_head_s": fmt_ms([x["train_head_s"] for x in grp]),
+                "comm_s": fmt_ms([x["comm_s"] for x in grp]),
+                "e2e_s": fmt_ms([x["e2e_s"] for x in grp]),
+                "offline_J": fmt_ms([x["offline_J"] for x in grp]),
+                "train_head_J": fmt_ms([x["train_head_J"] for x in grp]),
+                "comm_J": fmt_ms([x["comm_J"] for x in grp]),
+                "e2e_J": fmt_ms([x["e2e_J"] for x in grp]),
+                "avg_power_W": fmt_ms([x["avg_power_W"] for x in grp]),
+                "speedup": f"{sp:.2f}x" if sp else "-",
+                "energy_reduction": f"{er:.2f}x" if er else "-",
+                "max_temp_C": max(x["temp_after_C"] for x in grp if x["temp_after_C"] is not None),
+                "throttled_flags": ",".join(sorted(set(str(x["throttled_after"]) for x in grp))),
+            })
+
+    summary_csv = os.path.join(RESPONSE_E1_DIR, "E1_summary.csv")
+    with open(summary_csv, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(summary_rows[0].keys()))
+        w.writeheader()
+        w.writerows(summary_rows)
+
+    md_path = os.path.join(RESPONSE_E1_DIR, "E1_summary.md")
+    with open(md_path, "w") as f:
+        f.write("# E1: 1-Round Online Measurement & Energy Consumption (L = 0, 10 Epochs, 5 Seeds)\n\n")
+        f.write("## Experimental Setup\n")
+        f.write("- **Device:** Raspberry Pi 5 (headless, Coral Edge TPU on USB 3.0 `5000M`, `OPENBLAS_NUM_THREADS=1`) + MacBook Client 2\n")
+        f.write("- **Protocol:** CIFAR-10 `80-20` split (`2,000` train / `500` test per client), `L = 0` linear head, **1 online FL round**, `10` local epochs, `5` seeds (`42–46`, Mean ± Std)\n")
+        f.write("- **Energy Meter:** FNIRSI FNB58 (~100 Hz) + pre/post `vcgencmd` thermal/throttling\n\n")
+
+        f.write("## Results Summary\n\n")
+        f.write("| Backbone | Mode | Offline (s) | Head Train (s) | Comm (s) | End-to-End (s) | Offline (J) | Head Train (J) | Comm (J) | End-to-End (J) | Avg Power (W) | Speedup | Energy Red. | Max Temp / Throttled |\n")
+        f.write("| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n")
+        for sr in summary_rows:
+            title = "MobileNetV1" if sr["model"] == "mobilenet" else "InceptionV3"
+            f.write(
+                f"| **{title}** | `{sr['mode']}` | {sr['offline_s']} | {sr['train_head_s']} | {sr['comm_s']} | **{sr['e2e_s']}** | "
+                f"{sr['offline_J']} | {sr['train_head_J']} | {sr['comm_J']} | **{sr['e2e_J']}** | "
+                f"{sr['avg_power_W']} | {sr['speedup']} | {sr['energy_reduction']} | `{sr['max_temp_C']}°C` (`{sr['throttled_flags']}`) |\n"
+            )
+        f.write("\n## Raw Files\n")
+        f.write("- All 20 individual runs CSV: [`E1_all_runs.csv`](./E1_all_runs.csv)\n")
+        f.write("- Aggregated summary CSV: [`E1_summary.csv`](./E1_summary.csv)\n")
+        for model_key in args.models:
+            f.write(f"- {model_key} raw logs & FNB58 traces: [`{model_key}/raw_logs_E1/`](./{model_key}/raw_logs_E1/)\n")
+
+    print(f"\n[DONE] Saved E1 summary CSV ({summary_csv}) and Markdown ({md_path})")
+
+
+if __name__ == "__main__":
+    main()
