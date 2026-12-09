@@ -9,13 +9,14 @@ from flwr.server.history import History
 
 
 class FederatedServer:
-    def __init__(self, feature_dim: int, num_classes: int, min_clients: int = 2, num_head_layers: int = 0, hidden_dim: int = 512, seed: int = 42):
+    def __init__(self, feature_dim: int, num_classes: int, min_clients: int = 2, num_head_layers: int = 0, hidden_dim: int = 512, seed: int = 42, local_epochs: int = 10):
         self.feature_dim = feature_dim
         self.num_classes = num_classes
         self.min_clients = min_clients
         self.num_head_layers = num_head_layers
         self.hidden_dim = hidden_dim
         self.seed = seed
+        self.local_epochs = int(local_epochs)
 
         # Initialize global head parameters
         self.global_weights = self._initialize_parameters()
@@ -25,6 +26,7 @@ class FederatedServer:
         print(f"- Number of classes: {num_classes}")
         print(f"- Minimum clients: {min_clients}")
         print(f"- Head layers: {num_head_layers} (width={hidden_dim})")
+        print(f"- Local epochs: {self.local_epochs}")
         print(f"- Seed: {seed}")
 
     def _initialize_parameters(self):
@@ -79,7 +81,7 @@ class FederatedServer:
             "server_round": server_round,
             "learning_rate": 1e-2,
             "batch_size": 200,
-            "local_epochs": 10,
+            "local_epochs": self.local_epochs,
         }
         return config
     
@@ -110,6 +112,8 @@ def main():
                        help="Server address (default: 0.0.0.0:8080)")
     parser.add_argument("--seed", type=int, default=42,
                        help="Random seed for deterministic initialization (-1 for non-deterministic)")
+    parser.add_argument("--local_epochs", type=int, default=10,
+                       help="Number of local SGD epochs per round (default: 10)")
     
     args = parser.parse_args()
     
@@ -121,6 +125,7 @@ def main():
         num_head_layers=args.num_head_layers,
         hidden_dim=args.hidden_dim,
         seed=args.seed,
+        local_epochs=args.local_epochs,
     )
     
     # Get strategy
